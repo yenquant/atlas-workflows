@@ -1,0 +1,101 @@
+{
+  "_notice": "FICTIONAL DATA. Invented organisations on reserved .example domains. No real business, person or address.",
+  "suppressed": [
+    "quiet-gardens.example"
+  ],
+  "previously_contacted": [
+    "fernhill-fab.example"
+  ],
+  "businesses": [
+    {
+      "domain": "northwind-roofing.example",
+      "registry_number": "ZZ000101",
+      "structure": "ltd",
+      "page_text": "Northwind Roofing & Sons Ltd. Registered in England, company no. ZZ000101. Free roofing quotes.",
+      "emails": {
+        "info@northwind-roofing.example": "https://northwind-roofing.example/contact"
+      }
+    },
+    {
+      "domain": "brightpath-cleaning.example",
+      "registry_number": "ZZ000102",
+      "structure": "ltd",
+      "page_text": "(c) 2026 Brightpath Cleaning Yorkshire Limited. Office and end of tenancy cleaning.",
+      "emails": {
+        "hello@brightpath-cleaning.example": "https://brightpath-cleaning.example/about"
+      }
+    },
+    {
+      "domain": "kestrel-glazing.example",
+      "registry_number": "ZZ000109",
+      "structure": "ltd",
+      "page_text": "Kestrel Glazing Limited. Company registration number: ZZ000109. Windows and doors.",
+      "emails": {
+        "quotes@kestrel-glazing.example": "https://kestrel-glazing.example/quote"
+      }
+    },
+    {
+      "domain": "holloway-solar.example",
+      "registry_number": "ZZ000103",
+      "structure": "ltd",
+      "page_text": "Holloway Solar Ltd, company number ZZ000103.",
+      "emails": {
+        "info@holloway-solar.example": "https://holloway-solar.example/"
+      }
+    },
+    {
+      "domain": "quayside-events.example",
+      "registry_number": "ZZ000104",
+      "structure": "ltd",
+      "page_text": "Quayside Events Ltd - reg no ZZ000104",
+      "emails": {
+        "events@quayside-events.example": "https://quayside-events.example/contact"
+      }
+    },
+    {
+      "domain": "fernhill-fab.example",
+      "registry_number": "ZZ000105",
+      "structure": "ltd",
+      "page_text": "Fernhill Fabrication Limited, registered number ZZ000105.",
+      "emails": {
+        "sales@fernhill-fab.example": "https://fernhill-fab.example/contact"
+      }
+    },
+    {
+      "domain": "orchardlane-plumbing.example",
+      "registry_number": "ZZ000106",
+      "structure": "ltd",
+      "page_text": "Orchard Lane Plumbing - Gas Safe registered engineers.",
+      "emails": {
+        "info@orchardlane-plumbing.example": "https://orchardlane-plumbing.example/contact"
+      }
+    },
+    {
+      "domain": "cedarstone-build.example",
+      "registry_number": "ZZ000107",
+      "structure": "ltd",
+      "page_text": "Cedar and Stone Build Ltd. Extensions and refurbishments.",
+      "emails": {
+        "jane.doe@cedarstone-build.example": "https://cedarstone-build.example/team"
+      }
+    },
+    {
+      "domain": "tidewater-fm.example",
+      "registry_number": "ZZ000108",
+      "structure": "llp",
+      "page_text": "Tidewater Facilities LLP, registered in England and Wales, registration number ZZ000108.",
+      "emails": {
+        "enquiries@tidewater-fm.example": "https://directory-listing.example/tidewater"
+      }
+    },
+    {
+      "domain": "quiet-gardens.example",
+      "registry_number": null,
+      "structure": "sole_trader",
+      "page_text": "Quiet Gardens - landscaping by Sam.",
+      "emails": {
+        "info@quiet-gardens.example": "https://quiet-gardens.example/"
+      }
+    }
+  ]
+}

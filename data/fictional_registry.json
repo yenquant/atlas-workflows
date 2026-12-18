@@ -1,0 +1,109 @@
+{
+  "_notice": "FICTIONAL DATA. Invented companies for demonstration only. The ZZ prefix is not issued by Companies House.",
+  "companies": [
+    {
+      "company_number": "ZZ000101",
+      "company_name": "NORTHWIND ROOFING & SONS LTD",
+      "company_status": "active",
+      "type": "ltd",
+      "date_of_creation": "2009-03-12",
+      "accounts": {
+        "last_accounts": {
+          "type": "micro-entity"
+        }
+      }
+    },
+    {
+      "company_number": "ZZ000102",
+      "company_name": "BRIGHTPATH CLEANING (YORKSHIRE) LIMITED",
+      "company_status": "active",
+      "type": "ltd",
+      "date_of_creation": "2014-06-01",
+      "accounts": {
+        "last_accounts": {
+          "type": "total-exemption-full"
+        }
+      }
+    },
+    {
+      "company_number": "ZZ000103",
+      "company_name": "HOLLOWAY SOLAR LTD",
+      "company_status": "active",
+      "type": "ltd",
+      "date_of_creation": "2016-09-20",
+      "accounts": {
+        "last_accounts": {
+          "type": "dormant"
+        }
+      }
+    },
+    {
+      "company_number": "ZZ000104",
+      "company_name": "QUAYSIDE EVENTS LTD",
+      "company_status": "dissolved",
+      "type": "ltd",
+      "date_of_creation": "2011-01-05",
+      "accounts": {
+        "last_accounts": {
+          "type": "small"
+        }
+      }
+    },
+    {
+      "company_number": "ZZ000105",
+      "company_name": "FERNHILL FABRICATION LIMITED",
+      "company_status": "active",
+      "type": "ltd",
+      "date_of_creation": "2004-11-30",
+      "accounts": {
+        "last_accounts": {
+          "type": "small"
+        }
+      }
+    },
+    {
+      "company_number": "ZZ000106",
+      "company_name": "ORCHARD LANE PLUMBING LTD",
+      "company_status": "active",
+      "type": "ltd",
+      "date_of_creation": "2019-02-14",
+      "accounts": {}
+    },
+    {
+      "company_number": "ZZ000107",
+      "company_name": "CEDAR & STONE BUILD LTD",
+      "company_status": "active",
+      "type": "ltd",
+      "date_of_creation": "2012-07-07",
+      "accounts": {
+        "last_accounts": {
+          "type": "micro-entity"
+        }
+      }
+    },
+    {
+      "company_number": "ZZ000108",
+      "company_name": "TIDEWATER FACILITIES LLP",
+      "company_status": "active",
+      "type": "llp",
+      "date_of_creation": "2015-05-18",
+      "accounts": {
+        "last_accounts": {
+          "type": "full"
+        }
+      }
+    },
+    {
+      "company_number": "ZZ000109",
+      "company_name": "KESTREL GLAZING LIMITED",
+      "company_status": "active",
+      "type": "ltd",
+      "date_of_creation": "2007-04-02",
+      "accounts": {
+        "last_accounts": {
+          "type": "small"
+        }
+      }
+    }
+  ]
+}
