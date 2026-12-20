@@ -81,7 +81,7 @@ erDiagram
 ```
 
 Overall there are 23 tables, managed with Alembic migrations.
-- `send_slot` is deliberately independent of prospect records. It keeps only the day, slot, domain and company number, so the first-contact rule survives the prospect record being deleted under retention. The domain is unique in the database; the company number is checked by the application. The public sample enforces both in the database.
+- `send_slot` is deliberately independent of prospect records. It keeps only the day, slot, domain and company number, so the first-contact rule survives the prospect record being deleted under retention. The (day, slot) pair and the domain are unique in the database; the daily limit and the company number are checked by the application. The public sample enforces all of them in the database.
 - Suppressions and erasures are also written to an append-only journal outside the database, and are re-applied before the app starts. A restored backup therefore can't bring back erased data.
 
 ## Discovery and research flow

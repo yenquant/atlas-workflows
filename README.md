@@ -31,7 +31,7 @@ ATLAS Workflows addresses both:
 | **Public interactive demo** | Nine industry scenarios. Each visitor gets a private copy of fictional data that resets after two hours. |
 | **Prospect discovery** | Finds UK limited companies from public sources, researches their own websites (robots.txt respected) and proves which registered company each website belongs to. |
 | **CRM** | Prospects, qualification evidence, stages, tasks, proposals, subscriptions, invoices and an audit log, in a multi-tenant workspace model. |
-| **Outreach** | Drafts only for prospects that pass every internal policy rule. Founder approval, a daily cap enforced by the database, an emergency stop, and a final re-check before every send. |
+| **Outreach** | Drafts only for prospects that pass every internal policy rule. Founder approval, a daily cap enforced by the application on top of uniquely numbered database slots, an emergency stop, and a final re-check before every send. |
 | **Replies** | Inbound mail is synced and classified (interested, walkthrough request, pricing question, not interested, unsubscribe, out of office, delivery failure, uncertain). Opt-outs become permanent suppressions. |
 
 | Website | Interactive demo (fictional data) |
@@ -117,7 +117,7 @@ More detail is in [docs/architecture.md](docs/architecture.md). The key design c
 1. **Eligibility before scoring.** This is internal policy, not a legal test: UK Ltd/PLC/LLP only, a proven identity, an active non-dormant company, a generic role address (`info@`, `hello@`…) published on the company's own website, and not suppressed or previously contacted. Sample: [`gates.py`](src/atlas_showcase/gates.py).
 2. **Drafts** exist only for eligible prospects, one per prospect record per campaign.
 3. **Approval** re-checks eligibility and needs a complete sender identity.
-4. **Capacity** is enforced by database constraints: a unique (day, slot) row and a unique website domain. One contact per *domain* is not the same as one per *organisation*, since a company can have several websites, so the company number is checked as well. In production that second check is application code; the sample makes it a database constraint too. Sample: [`ledger.py`](src/atlas_showcase/ledger.py).
+4. **Capacity** uses a numbered slot per send. Database constraints make each (day, slot) and each website domain unique. In production the daily limit itself is application code, which never assigns a slot above the cap; the sample adds a database `CHECK` for it. One contact per *domain* is not the same as one per *organisation*, since a company can have several websites, so the company number is checked as well. In production that company check is also application code; the sample makes it a database constraint too. Sample: [`ledger.py`](src/atlas_showcase/ledger.py).
 5. **Final check.** Immediately before SMTP, a final check re-reads fresh state: emergency stop, pause, suppression, replies, customer status, contact history, reservation validity, policy version and company status. If anything fails, nothing is sent.
 
 ## Email delivery and reply management

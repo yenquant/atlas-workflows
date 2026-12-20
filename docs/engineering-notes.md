@@ -27,7 +27,9 @@ A test that injects a pause at each step of the send path (registry check, messa
 
 ## 3. Capacity belongs in the database
 
-A daily email cap enforced by "count, then insert" breaks under concurrency and retries. The ledger instead uses `UNIQUE(day, slot)` with a `CHECK` on the slot number, plus `UNIQUE(domain)`, so a website domain is contacted once, ever. The loser of a race gets an integrity error and tries the next slot.
+A daily email cap enforced by "count, then insert" breaks under concurrency and retries. The ledger instead gives every send a numbered slot. `UNIQUE(day, slot)` means two senders can never hold the same slot, and `UNIQUE(domain)` means a website domain is contacted once, ever. The loser of a race gets an integrity error and tries the next slot.
+
+The size of the cap is a separate rule. In production, application code refuses to go past the last permitted slot; the database doesn't know the limit. The sample ledger also puts it in the database, with a `CHECK` on the slot number.
 
 A domain is not an organisation, though: one company can run several websites. The sample ledger therefore also has `UNIQUE(company_number)`, normalises both values first (`WWW.Acme.example` and `acme.example` are one domain), and takes the write lock before it reads. Neither limit can tell that two separate companies belong to the same group.
 
