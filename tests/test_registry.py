@@ -40,3 +40,28 @@ def test_gives_up_after_bounded_retries():
                         sleep=lambda s: None) as reg:
         with pytest.raises(RegistryError):
             reg.company("ZZ000101")
+
+
+def lookup(profile, number="ZZ000101"):
+    with RegistryClient(api_key="k", transport=httpx.MockTransport(lambda r: httpx.Response(200, json=profile))) as reg:
+        return reg.company(number)
+
+
+def test_only_an_explicit_active_status_is_active():
+    assert lookup(PROFILE).active
+    for status in (None, "", "dissolved", "something-new"):
+        assert not lookup({**PROFILE, "company_status": status}).active
+    missing = lookup({k: v for k, v in PROFILE.items() if k not in ("company_status", "type")})
+    assert missing.status == "unknown" and not missing.active and not missing.corporate
+
+
+def test_a_different_or_incomplete_record_is_an_error():
+    for bad in ({**PROFILE, "company_number": "ZZ000999"}, {**PROFILE, "company_name": None}, {}):
+        with pytest.raises(RegistryError):
+            lookup(bad)
+
+
+@pytest.mark.parametrize("number", ["", "abc", "../search", "ZZ000101/filing-history", "123456789"])
+def test_only_company_numbers_reach_the_request_path(number):
+    with pytest.raises(ValueError):
+        lookup(PROFILE, number)

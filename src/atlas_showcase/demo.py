@@ -1,4 +1,4 @@
-"""Reproducible end-to-end demo on FICTIONAL data: registry lookup -> website identity proof -> compliance gates ->
+"""Reproducible end-to-end demo on FICTIONAL data: registry lookup -> website identity proof -> internal policy gates ->
 daily capacity ledger. No network access, no email is sent.
 
     python -m atlas_showcase.demo
@@ -41,7 +41,8 @@ def run(day: str = "2027-01-04") -> dict:
             company = reg.company(b["registry_number"]) if b["registry_number"] else None
             match = identity.match_site_to_company(b["page_text"], company.number, company.name) if company else None
             email, source = next(iter(b["emails"].items()), (None, None))
-            p = gates.Prospect(domain=b["domain"], email=email, email_source_url=source, structure=b["structure"],
+            p = gates.Prospect(domain=b["domain"], email=email, email_source_url=source,
+                               structure=company.type if company else b["structure"], company_number=company.number if company else None,
                                identity=match.status if match else "not_found",
                                company_status=company.status if company else None, dormant=bool(company and company.dormant))
             failed = gates.reasons(p, suppressed, contacted)
@@ -49,8 +50,9 @@ def run(day: str = "2027-01-04") -> dict:
                 outcome = f"rejected: {failed[0][1]}" + (f" (+{len(failed) - 1} more)" if len(failed) > 1 else "")
                 summary[failed[0][1]] += 1
             else:
-                slot = ledger.reserve(db, day, b["domain"]) if ledger.used(db, day) < DEMO_CAP else None
-                outcome = f"eligible: reserved slot {slot}" if slot else "eligible: daily capacity reached, kept for tomorrow"
+                r = ledger.reserve(db, day, b["domain"], company.number, cap=DEMO_CAP)
+                outcome = f"eligible: reserved slot {r.slot}" if r.slot else {
+                    "day_full": "eligible: daily capacity reached, kept for tomorrow"}.get(r.refused, f"not reserved: {r.refused}")
                 summary["eligible"] += 1
             rows.append((b["domain"], match.status if match else "-", outcome))
     return {"rows": rows, "summary": dict(summary), "reserved": ledger.used(db, day)}

@@ -10,6 +10,8 @@ from dataclasses import dataclass
 
 import httpx
 
+from .identity import normalise_number
+
 BASE_URL = "https://api.company-information.service.gov.uk"
 CORPORATE_TYPES = {"ltd": "private limited company", "plc": "public limited company", "llp": "limited liability partnership"}
 
@@ -32,6 +34,11 @@ class Company:
         return self.type in CORPORATE_TYPES
 
     @property
+    def active(self) -> bool:
+        """Only an explicit 'active'. A missing or unknown status is not active."""
+        return self.status == "active"
+
+    @property
     def dormant(self) -> bool:
         """Known dormant: the latest accounts filed are dormant accounts. No accounts yet is NOT dormant."""
         return (self.last_accounts_type or "").lower() == "dormant"
@@ -42,7 +49,7 @@ class RegistryClient:
                  sleep=time.sleep):
         key = api_key if api_key is not None else os.getenv("COMPANIES_HOUSE_API_KEY", "")
         self._http = httpx.Client(base_url=BASE_URL, auth=(key, ""), transport=transport, timeout=20,
-                                  headers={"User-Agent": "atlas-showcase/0.1"})
+                                  headers={"User-Agent": "atlas-showcase/0.2"})
         self._retries, self._sleep = retries, sleep
 
     def close(self):
@@ -72,9 +79,14 @@ class RegistryClient:
         return None
 
     def company(self, number: str) -> Company | None:
+        number = normalise_number(number)
+        if not number:
+            raise ValueError("not a company number")
         p = self._get(f"/company/{number}")
         if p is None:
             return None
-        return Company(number=p["company_number"], name=p["company_name"], status=p.get("company_status", "unknown"),
-                       type=p.get("type", "unknown"), incorporated=p.get("date_of_creation"),
+        if p.get("company_number") != number or not p.get("company_name"):
+            raise RegistryError("registry returned an incomplete or different record")
+        return Company(number=number, name=p["company_name"], status=p.get("company_status") or "unknown",
+                       type=p.get("type") or "unknown", incorporated=p.get("date_of_creation"),
                        last_accounts_type=((p.get("accounts") or {}).get("last_accounts") or {}).get("type"))

@@ -15,6 +15,8 @@ Problems met while building and running ATLAS, and what they taught.
 
 **Lesson:** when two schedules share a counter, check for coupling. And measure fairness on outcomes (businesses researched), not on inputs (queries issued).
 
+**A follow-up found in review:** measuring only outcomes has its own trap. A category whose queries return nothing never catches up, so it stays first in line and can take most of the queries. The sample scheduler charges an empty query the average of the productive ones. It also bounds the back-off exponent, because doubling without a limit eventually overflows during a very long outage.
+
 ## 2. A safety check that read stale data
 
 The final check before sending is meant to see a pause or opt-out committed by any process up to the last moment. The ORM session was configured not to expire objects on commit, so the check could have read cached workspace settings.
@@ -25,7 +27,9 @@ A test that injects a pause at each step of the send path (registry check, messa
 
 ## 3. Capacity belongs in the database
 
-A daily email cap enforced by "count, then insert" breaks under concurrency and retries. The ledger instead uses `UNIQUE(day, slot)` with a `CHECK` on the slot number, plus `UNIQUE(domain)` for one contact per organisation, ever. The loser of a race gets an integrity error and tries the next slot.
+A daily email cap enforced by "count, then insert" breaks under concurrency and retries. The ledger instead uses `UNIQUE(day, slot)` with a `CHECK` on the slot number, plus `UNIQUE(domain)`, so a website domain is contacted once, ever. The loser of a race gets an integrity error and tries the next slot.
+
+A domain is not an organisation, though: one company can run several websites. The sample ledger therefore also has `UNIQUE(company_number)`, normalises both values first (`WWW.Acme.example` and `acme.example` are one domain), and takes the write lock before it reads. Neither limit can tell that two separate companies belong to the same group.
 
 Slot numbers are `max + 1`, not `count + 1`, so a slot released before any send was attempted can't leave a gap that blocks the rest of the day.
 
@@ -37,7 +41,8 @@ A timeout during SMTP submission doesn't mean the message wasn't accepted. The m
 
 Linking a website to a company on the register by a similar name produces confident errors. The rule is that the site must itself print the company number, or the exact registered name with its suffix:
 - the matching tolerates case, `&`/"and", brackets and punctuation;
-- every word must still appear, in order: "Smith Roofing Ltd" is never "Smith & Sons Roofing Ltd".
+- every word must still appear, in order and as a separate word: "Smith Roofing Ltd" is never "Smith & Sons Roofing Ltd", nor "SmithRoofing Ltd";
+- the suffix must be the same kind (Ltd, PLC or LLP), and a site that names two companies proves neither.
 
 When a site redirects to another domain, the destination has to prove identity on its own. An unrelated destination (a parking page or a different business) is never trusted.
 

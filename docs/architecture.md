@@ -76,12 +76,12 @@ erDiagram
     BUSINESS ||--o{ PROPOSAL : has
     PROPOSAL ||--o| SUBSCRIPTION : becomes
     SUBSCRIPTION ||--o{ INVOICE : bills
-    SEND_SLOT }o--|| MESSAGE : "capacity + one-contact ledger"
+    SEND_SLOT }o--|| MESSAGE : "capacity + first-contact ledger"
     WORKSPACE ||--o{ AUDIT_LOG : records
 ```
 
 Overall there are 23 tables, managed with Alembic migrations.
-- `send_slot` is deliberately independent of prospect records. It keeps only the day, slot, domain and company number, so the one-contact-ever rule survives the prospect record being deleted under retention.
+- `send_slot` is deliberately independent of prospect records. It keeps only the day, slot, domain and company number, so the first-contact rule survives the prospect record being deleted under retention. The domain is unique in the database; the company number is checked by the application. The public sample enforces both in the database.
 - Suppressions and erasures are also written to an append-only journal outside the database, and are re-applied before the app starts. A restored backup therefore can't bring back erased data.
 
 ## Discovery and research flow
@@ -92,7 +92,7 @@ sequenceDiagram
     participant Src as Source (registry index / registry API / map data)
     participant R as Research (SSRF-guarded, robots.txt)
     participant CH as Companies House
-    participant G as Compliance gates
+    participant G as Internal policy gates
     S->>S: pick category (largest deficit) and healthy source (least used / weight)
     S->>Src: query (category, area)
     Src-->>S: candidates (or error -> exponential back-off)

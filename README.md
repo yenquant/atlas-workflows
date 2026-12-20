@@ -1,10 +1,10 @@
 # ATLAS Workflows
 
-**Workflow automation for UK service businesses: enquiries, quotations and follow-ups in one place, plus the compliance-first prospecting platform behind the business.**
+**Workflow automation for UK service businesses: enquiries, quotations and follow-ups in one place, plus the cautious, policy-gated prospecting platform behind the business.**
 
 [Live website](https://atlasworkflows.co.uk) · [Interactive demo (fictional data)](https://atlasworkflows.co.uk/demo) · [Architecture](docs/architecture.md) · [Testing](docs/testing.md) · [Engineering notes](docs/engineering-notes.md)
 
-> This is a **portfolio repository**. The production system is private. This repository describes how it is built and includes selected engineering samples, rewritten for public review and run only on clearly labelled **fictional data**. It contains no production code paths, configuration, credentials, customer or prospect data, or commercial scoring logic.
+> This is a **portfolio repository**. The production system is private. This repository describes how it is built and includes selected engineering samples, rewritten for public review and run only on clearly labelled **fictional data**. The samples are in places stricter than the running system, because they were hardened after an independent review. The repository contains no production code paths, configuration, credentials, customer or prospect data, or commercial scoring logic.
 
 ---
 
@@ -15,7 +15,9 @@ Small and mid-sized service businesses (builders, cleaners, installers, faciliti
 - quotes are sent and then never chased;
 - nobody can see how much quoted work is still waiting for a decision.
 
-Finding these businesses and contacting them responsibly is a second problem. UK B2B outreach has to respect PECR and UK GDPR: corporate subscribers only, a legitimate-interests basis, honest identification, immediate opt-outs, and no named-person addresses taken from third-party lists.
+Finding these businesses and contacting them responsibly is a second problem. UK B2B email is governed mainly by PECR and UK GDPR. ATLAS applies its own **conservative internal policy** on top: limited companies, PLCs and LLPs only, generic role addresses published on the company's own website, honest identification, immediate opt-outs, and one first contact per organisation.
+
+> **Policy, not law.** The eligibility rules described here are ATLAS's internal choices. Several are stricter than UK rules in general, and other organisations may lawfully do things differently. Passing them does not by itself make a message lawful, and nothing in this repository is legal advice.
 
 ATLAS Workflows addresses both:
 1. **EnquiryFlow**, the customer product: an enquiry, quote and follow-up tracker with reminders and a pipeline view.
@@ -29,7 +31,7 @@ ATLAS Workflows addresses both:
 | **Public interactive demo** | Nine industry scenarios. Each visitor gets a private copy of fictional data that resets after two hours. |
 | **Prospect discovery** | Finds UK limited companies from public sources, researches their own websites (robots.txt respected) and proves which registered company each website belongs to. |
 | **CRM** | Prospects, qualification evidence, stages, tasks, proposals, subscriptions, invoices and an audit log, in a multi-tenant workspace model. |
-| **Outreach** | Drafts only for prospects that pass every compliance rule. Founder approval, a daily cap enforced by the database, an emergency stop, and a final re-check before every send. |
+| **Outreach** | Drafts only for prospects that pass every internal policy rule. Founder approval, a daily cap enforced by the database, an emergency stop, and a final re-check before every send. |
 | **Replies** | Inbound mail is synced and classified (interested, walkthrough request, pricing question, not interested, unsubscribe, out of office, delivery failure, uncertain). Opt-outs become permanent suppressions. |
 
 | Website | Interactive demo (fictional data) |
@@ -98,24 +100,24 @@ More detail is in [docs/architecture.md](docs/architecture.md). The key design c
 
 - **Live API:** company search by SIC code and location, company profiles, filing history and accounts documents. HTTP basic auth with the key from the environment, bounded retries with backoff, and 404 treated as "no such company" rather than an error. A pattern sample is in [`registry.py`](src/atlas_showcase/registry.py).
 - **Bulk data:** the free monthly company snapshot, about 5.7M rows, is streamed one compressed part at a time. Only active companies of eligible types in target sectors are kept, written to a new SQLite file and swapped in atomically. The job runs monthly at low priority within a 300 MB memory limit.
-- **Identity proof.** A website is linked to a company only if the site itself prints the company number, or the exact registered name with its suffix. Matching tolerates case, `&`/"and" and punctuation, but never accepts a near-miss name. Sample: [`identity.py`](src/atlas_showcase/identity.py).
+- **Identity proof.** A website is linked to a company only if the site itself prints the company number, or the exact registered name with its suffix. Matching tolerates case, `&`/"and" and punctuation, but not a name with a word missing, added or merged. The sample also handles PLC and LLP suffixes and treats a site that names more than one company as ambiguous. Sample: [`identity.py`](src/atlas_showcase/identity.py).
 - **Company facts.** Dormant companies are excluded. Company size comes only from the average employee figure in machine-readable annual accounts (iXBRL), checked against the reporting period. Otherwise size is recorded as unknown, never estimated.
 - **Live re-check.** Company status is checked again immediately before any email is sent.
 
 ## Automated prospect discovery and research
 
 - **Fair scheduling.** Industry, area, data source, provider health and research budget are scheduled independently. State is saved after every step, so restarts resume where they stopped. A failing provider backs off exponentially and is retried, and an outage never permanently excludes a category. Sample: [`scheduler.py`](src/atlas_showcase/scheduler.py).
-- **Safe crawling.** Every URL and every redirect hop is checked first: http(s) only, no credentials, standard ports, and every resolved address must be public (no private, loopback, link-local or cloud-metadata ranges). robots.txt is honoured, including at a redirect's destination. At most five pages per site, spaced out. Sample: [`safe_fetch.py`](src/atlas_showcase/safe_fetch.py).
+- **Safe crawling.** Every URL and every redirect hop is checked: http(s) only, no credentials, standard ports, and every resolved address must be public (no private, loopback, link-local or cloud-metadata ranges). The address is checked again as the connection is opened, and the connection goes to that exact address, so DNS rebinding cannot swap it. robots.txt is honoured, including at a redirect's destination. At most five pages per site, spaced out. Sample: [`safe_fetch.py`](src/atlas_showcase/safe_fetch.py).
 - **Grounded findings.** Research records facts and the page each came from: enquiry channels, quote or booking forms, tools in use, a generic business address. Page text is never stored or reused, so instructions planted in a page can't leak into outreach.
 - **Structured rejections.** Every failing rule is recorded with a primary and contributing reasons, so losses can be measured and fixed rather than guessed at.
 - **Measurement.** A scheduled job records daily research, eligibility and cost figures, and writes a comparison report automatically.
 
 ## CRM and outreach approval workflow
 
-1. **Eligibility before scoring.** UK Ltd/PLC/LLP only, a proven identity, an active non-dormant company, a generic role address (`info@`, `hello@`…) published on the company's own website, and not suppressed or previously contacted. Sample: [`gates.py`](src/atlas_showcase/gates.py).
-2. **Drafts** exist only for eligible prospects, one per company per campaign.
+1. **Eligibility before scoring.** This is internal policy, not a legal test: UK Ltd/PLC/LLP only, a proven identity, an active non-dormant company, a generic role address (`info@`, `hello@`…) published on the company's own website, and not suppressed or previously contacted. Sample: [`gates.py`](src/atlas_showcase/gates.py).
+2. **Drafts** exist only for eligible prospects, one per prospect record per campaign.
 3. **Approval** re-checks eligibility and needs a complete sender identity.
-4. **Capacity** is enforced by database constraints: a unique (day, slot) row with the slot number capped, and a unique domain, so each organisation is contacted at most once, ever. No race, retry or restart can exceed it. Sample: [`ledger.py`](src/atlas_showcase/ledger.py).
+4. **Capacity** is enforced by database constraints: a unique (day, slot) row and a unique website domain. One contact per *domain* is not the same as one per *organisation*, since a company can have several websites, so the company number is checked as well. In production that second check is application code; the sample makes it a database constraint too. Sample: [`ledger.py`](src/atlas_showcase/ledger.py).
 5. **Final check.** Immediately before SMTP, a final check re-reads fresh state: emergency stop, pause, suppression, replies, customer status, contact history, reservation validity, policy version and company status. If anything fails, nothing is sent.
 
 ## Email delivery and reply management
@@ -147,7 +149,7 @@ More detail is in [docs/architecture.md](docs/architecture.md). The key design c
 
 - **Coverage.** 304 automated backend tests (pytest) cover compliance rules, tenancy isolation, authentication and two-factor sign-in, CSV parsing, research safety (SSRF, redirects, robots.txt, prompt-injection text), Companies House parsing, scheduling fairness and provider outages, the capacity ledger under races, late opt-outs at four points of the send path, crash-mid-send behaviour, a 30-day simulation across daylight-saving changes, and backup and restore.
 - **External services.** All external services are replaced with in-process fakes (`httpx.MockTransport`, injected resolvers, clocks and SMTP stand-ins), so the suite needs no network access and is deterministic.
-- **This repository.** It has its own 39 tests for the showcase modules, and CI runs them on Python 3.11 to 3.13.
+- **This repository.** It has its own 256 test cases for the showcase modules, including races between real threads and processes. A CI workflow is included to run them on Python 3.11 to 3.13.
 
 See [docs/testing.md](docs/testing.md).
 
@@ -155,12 +157,13 @@ See [docs/testing.md](docs/testing.md).
 
 ```sh
 python -m venv .venv && . .venv/bin/activate      # Windows: .venv\Scripts\activate
-pip install -e ".[dev]"
-pytest -q                                         # 39 tests, no network needed
+pip install --require-hashes -r requirements.lock # exact, hash-checked versions
+pip install --no-deps -e .
+pytest -q                                         # 256 test cases, no network needed
 python -m atlas_showcase.demo                     # end-to-end run on fictional companies
 ```
 
-The demo looks up fictional companies in a fictional registry, served through the same HTTP client code as the real integration. It proves each website's identity, applies the compliance gates and reserves capacity in the ledger. It never sends anything.
+The demo looks up fictional companies in a fictional registry, served through the same HTTP client code as the real integration. It proves each website's identity, applies the internal policy gates and reserves capacity in the ledger. It never sends anything.
 
 ```
 website                       identity         outcome
@@ -168,12 +171,12 @@ northwind-roofing.example     verified_number  eligible: reserved slot 1
 brightpath-cleaning.example   verified_name    eligible: reserved slot 2
 kestrel-glazing.example       verified_number  eligible: daily capacity reached, kept for tomorrow
 holloway-solar.example        verified_number  rejected: Company files dormant accounts
-quayside-events.example       verified_name    rejected: Company not active (+1 more)
+quayside-events.example       verified_number  rejected: Company not active (+1 more)
 fernhill-fab.example          verified_number  rejected: Previously contacted
 orchardlane-plumbing.example  not_found        rejected: Website does not prove which company it is
 cedarstone-build.example      verified_name    rejected: Only a named-person address
 tidewater-fm.example          verified_number  rejected: Address not published on the organisation's own website
-quiet-gardens.example         -                rejected: On the suppression list (+2 more)
+quiet-gardens.example         -                rejected: On the suppression list (+3 more)
 ```
 
 All names, numbers and domains are invented. Domains use the reserved `.example` TLD, and company numbers use the prefix `ZZ`, which Companies House does not issue.
@@ -181,7 +184,7 @@ All names, numbers and domains are invented. Domains use the reserved `.example`
 ## Engineering challenges and lessons
 
 Some highlights; the full write-up is in [docs/engineering-notes.md](docs/engineering-notes.md).
-- **A scheduling bug hidden by parity.** One cursor chose both the industry and the data source, so about half the industry/source pairs were never scheduled. The fix was to schedule each dimension independently, measure fairness on work done rather than queries issued, and add exhaustive tests over every pair.
+- **A scheduling bug hidden by parity.** One cursor chose both the industry and the data source, so about half the industry/source pairs were never scheduled. The fix was to schedule each dimension independently, measure fairness on work done, charge a query that returns nothing at the average rate so an empty category can't take over, and add exhaustive tests over every pair.
 - **Stale reads in a safety check.** The pre-send check read pause state through a session that did not expire on commit, so a pause from another process could have been missed. A test that injects a pause at each step of the send path found it.
 - **Measure the funnel before tuning thresholds.** Most lost prospects failed on "no generic address on the company's own site", not on the score, so lowering the score threshold would have changed little.
 - **Small machines need explicit budgets.** Memory and CPU caps, streaming the bulk data one part at a time, and atomic file swaps kept a 5.7M-row import within 300 MB beside another production workload.
@@ -200,7 +203,7 @@ Some highlights; the full write-up is in [docs/engineering-notes.md](docs/engine
 
 ## My role and how this was built
 
-I founded ATLAS Workflows and own the product, the business and its operation. I defined the problem and the product, set the requirements and the compliance rules (PECR, UK GDPR, provider policies), made the architecture, hosting and vendor decisions, reviewed changes, ran the deployments and operations, and decided what ships.
+I founded ATLAS Workflows and own the product, the business and its operation. I defined the problem and the product, set the requirements and the internal outreach policy (informed by PECR, UK GDPR and provider policies), made the architecture, hosting and vendor decisions, reviewed changes, ran the deployments and operations, and decided what ships.
 
 **AI-assisted development:** most of the code and tests were written with an AI coding assistant (Claude Code, by Anthropic), working under my direction and review. The showcase modules in this repository were also produced that way, as sanitised re-implementations of production patterns. I'm disclosing this because it describes how the system was actually built.
 
@@ -212,8 +215,9 @@ docs/architecture.md      components, data model, request and job flows (Mermaid
 docs/testing.md           test strategy and what is covered
 docs/engineering-notes.md challenges and lessons in more depth
 docs/screenshots/         public website and demo (fictional data)
-src/atlas_showcase/       sanitised engineering samples (identity, registry, safe_fetch, scheduler, ledger, gates, demo)
+src/atlas_showcase/       sanitised engineering samples (normalise, identity, registry, safe_fetch, scheduler, ledger, gates, demo)
 data/                     FICTIONAL demo data
+requirements.lock         exact dependency versions with hashes
 tests/                    tests for the samples
 .github/workflows/        CI: tests and demo on Python 3.11 to 3.13
 ```

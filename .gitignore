@@ -1,10 +1,63 @@
+# Python
 __pycache__/
-*.pyc
-.pytest_cache/
-.venv/
+*.py[cod]
 *.egg-info/
 build/
 dist/
-*.db
+.venv/
+venv/
+env/
+
+# Tool caches and reports
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.tox/
+.coverage*
+coverage.xml
+htmlcov/
+
+# Secrets and local configuration: never commit
 .env
 .env.*
+*.env
+.envrc
+.netrc
+.pypirc
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+id_rsa*
+id_ed25519*
+credentials*
+secrets*
+rclone.conf
+
+# Data, databases, backups and logs: never commit
+*.db
+*.db-*
+*.sqlite*
+*.sql
+*.dump
+*.bak
+*.csv
+*.mbox
+*.eml
+*.log
+logs/
+backups/
+
+# Archives, editors, operating systems, other tools
+*.zip
+*.tar*
+*.gz
+.idea/
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db
+desktop.ini
+node_modules/
