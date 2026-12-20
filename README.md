@@ -83,7 +83,7 @@ flowchart LR
 More detail is in [docs/architecture.md](docs/architecture.md). The key design choices:
 - **Rules are pure functions, I/O lives at the edges.** Compliance, eligibility and reply classification are side-effect free and unit-tested directly.
 - **Every row belongs to a workspace (tenant).** Cross-tenant reads return 404. Public routes can only reach demo workspaces.
-- **Fail closed.** Live sending needs every gate to be clear: legal documents recorded, sender identity verified, provider configured, not paused, under the cap. Otherwise the API returns the reasons and does nothing. It never "pretends" to send.
+- **Fail closed.** Live sending needs every gate to be clear: legal documents recorded, sender identity verified, provider configured, not paused, under the cap. If live sending is switched on but a gate is not clear, the API returns the reasons and sends nothing. With live sending switched off, the application runs in simulation: no outreach email leaves the system, and approved messages are recorded and labelled as simulated, not sent.
 - **Shared-host discipline.** The services run beside another workload on a 4 GB VPS, so each unit has memory and CPU caps, idle IO priority and a low OOM priority.
 
 ## Technology stack
