@@ -123,7 +123,7 @@ sequenceDiagram
         C->>DB: mark "sending" (commit)
         C->>P: SMTP submit
         P-->>C: accepted / refused / timeout
-        C->>DB: sent | failed | uncertain (never auto-retried; pauses)
+        C->>DB: sent | failed | uncertain (never auto-retried, pauses)
     end
 ```
 
